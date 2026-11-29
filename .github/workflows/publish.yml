@@ -1,30 +1,28 @@
-name: Publish to ComfyUI Registry
-
-# The Comfy Registry publishes the ComfyUI EXTENSION only. Two release lines live
-# on main: `v<extension>` for the extension and `standalone-v<standalone>` for the
-# Windows Standalone, which is not a ComfyUI node and must never be published here.
-# The job-level `if` below is what keeps the standalone releases out.
+name: Publish to Comfy registry
 on:
   workflow_dispatch:
-  release:
-    types: [published]
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - "pyproject.toml"
 
 permissions:
-  contents: read
+  issues: write
 
 jobs:
   publish-node:
     name: Publish Custom Node to registry
-    # Publish for an extension release tag (`v1.1.5`) and for a manual dispatch.
-    # This rejects the standalone line (`standalone-v1.1.5`) and any other tag.
-    # The workflow_dispatch arm matters: on a manual run github.event.release does
-    # not exist, so a bare startsWith() check would skip the job every time.
-    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.release.tag_name, 'v')
     runs-on: ubuntu-latest
+    if: ${{ github.repository_owner == 'tngklp' }}
     steps:
       - name: Check out code
-        uses: actions/checkout@v7
-      - name: Publish Custom Node
-        uses: Comfy-Org/publish-node-action@main
+        uses: actions/checkout@v4
         with:
+          submodules: true
+      - name: Publish Custom Node
+        uses: Comfy-Org/publish-node-action@v1
+        with:
+          ## Add your own personal access token to your Github Repository secrets and reference it here.
           personal_access_token: ${{ secrets.REGISTRY_ACCESS_TOKEN }}
